@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER — Global Atmospheric Weather Atlas</title>
+  <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEUF0c1kUKvwzOFPWngNlD2R9TUCUdA1_lWvseIQuNc9uLmwTyhksaQ6o&s=10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-badge">GLOBAL METEOROLOGICAL ARCHIVE</div>
+      <h1 class="preloader-logo">
+        <span>A</span><span>E</span><span>T</span><span>H</span><span>E</span><span>R</span>
+      </h1>
+      <div class="preloader-line-wrap">
+        <div class="preloader-line" id="preloaderLine"></div>
+      </div>
+      <div class="preloader-sub">18 Davlat · 120+ Shahar · Jonli Atmosfera</div>
+    </div>
+  </div>
+
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#hero" class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">AETHER</span>
+        <span class="brand-tag">ATLAS</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#horizontal-showcase">Davlatlar Lentasi</a>
+        <a href="#uzbekistan-spotlight">O‘zbekiston</a>
+        <a href="#world-directory">Barcha Hududlar</a>
+        <a href="#climate-insights">Atmosfera Tahlili</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20L16.65 16.65"></path>
+          </svg>
+          <input type="text" id="globalSearch" placeholder="Shahar yoki davlat (masalan: Namangan)..." autocomplete="off" />
+          <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+
+        <button class="unit-toggle" id="unitToggle" title="Harorat birligini almashtirish">
+          <span class="unit-active">°C</span> / <span>°F</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <canvas id="heroAmbientCanvas" class="hero-canvas"></canvas>
+      <div class="hero-container">
+        <div class="hero-top-meta reveal-up">
+          <span class="pill-label">JONLI GLOBAL OB-HAVO TIZIMI</span>
+          <span class="live-clock" id="liveClock">Namangan · --:--</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-text-col">
+            <h1 class="hero-title reveal-up">
+              Dunyo ob-havosini <em>his eting</em>,<br />
+              har bir tomchi va nafasda.
+            </h1>
+            <p class="hero-desc reveal-up">
+              18 ta davlat va 120 dan ortiq shaharlarning jonli atmosfera holati.
+              Pastga silliq scroll qiling — davlatlar lentasi yonga ochiladi; istalgan davlatga kiring va ichidagi barcha shaharlarni jonli ob-havo fonida kashf eting.
+            </p>
+            <div class="hero-actions reveal-up">
+              <a href="#horizontal-showcase" class="btn-primary">
+                <span>Davlatlar Lentasini Ochish</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </a>
+              <button class="btn-secondary" id="openNamanganBtn">
+                <span>Namangan Ob-havosi</span>
+              </button>
+              <button class="btn-ghost" id="openDubaiBtn">
+                <span>Dubai (Yomg‘irli)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-featured-col reveal-up">
+            <div class="featured-weather-card" id="heroFeaturedCard">
+              <div class="featured-art" id="heroFeaturedArt"></div>
+              <div class="featured-overlay">
+                <div class="featured-top">
+                  <div>
+                    <span class="featured-eyebrow">TANLANGAN HUDUD</span>
+                    <h3 id="heroFeatCity">Namangan, O‘zbekiston</h3>
+                  </div>
+                  <span class="featured-badge" id="heroFeatStatus">Yengil bulutli</span>
+                </div>
+                <div class="featured-bottom">
+                  <div class="featured-temp" id="heroFeatTemp">14°</div>
+                  <div class="featured-mini-stats">
+                    <div><span>Namlik</span><strong id="heroFeatHum">54%</strong></div>
+                    <div><span>Shamol</span><strong id="heroFeatWind">11 km/s</strong></div>
+                    <div><span>Bosim</span><strong id="heroFeatPress">1018 hPa</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-cue reveal-up">
+          <div class="scroll-cue-line"><span></span></div>
+          <p>Pastga sekin aylantiring — Gorizontal Davlatlar Lentasi boshlanadi</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCROLL-LINKED HORIZONTAL COUNTRIES SHOWCASE -->
+    <section class="horizontal-section" id="horizontal-showcase">
+      <div class="horizontal-sticky">
+        <div class="horizontal-header">
+          <div>
+            <span class="section-kicker">01 · INTERAKTIV GORIZONTAL ATLAS</span>
+            <h2 class="section-title">Barcha Davlatlar Bir Joyda</h2>
+          </div>
+          <div class="horizontal-controls">
+            <div class="progress-readout">
+              <span id="railCounter">01 / 18</span>
+              <div class="rail-progress-bar">
+                <div class="rail-progress-fill" id="railProgressFill"></div>
+              </div>
+            </div>
+            <div class="rail-arrows">
+              <button class="rail-btn" id="railPrev" aria-label="Oldingi davlatlar">←</button>
+              <button class="rail-btn" id="railNext" aria-label="Keyingi davlatlar">→</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="horizontal-viewport" id="horizontalViewport">
+          <div class="horizontal-track" id="horizontalTrack">
+          </div>
+        </div>
+
+        <div class="horizontal-footer-note">
+          <span>Scroll qiling yoki kartani bosing — ichida o‘sha davlatning barcha shaharlari ochiladi</span>
+          <span class="hint-pill">18 Davlat · 120+ Shahar</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="spotlight-section" id="uzbekistan-spotlight">
+      <div class="container-wide">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="section-kicker">02 · MAXSUS BO‘LIM</span>
+            <h2 class="section-title">O‘zbekiston Viloyatlari va Shaharlari</h2>
+          </div>
+          <p class="section-sub">
+            Namangandan Xivagacha — respublikaning barcha 14 ta hududi bo‘yicha jonli ob-havo. Istalgan shaharni bosing va jonli atmosfera rejimiga o‘ting.
+          </p>
+        </div>
+
+        <div class="uzb-grid" id="uzbSpotlightGrid">
+        </div>
+      </div>
+    </section>
+
+    <section class="directory-section" id="world-directory">
+      <div class="container-wide">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="section-kicker">03 · TO‘LIQ KATALOG</span>
+            <h2 class="section-title">Qit’alar Bo‘yicha Davlatlar</h2>
+          </div>
+          <div class="filter-pills" id="continentFilters">
+            <button class="filter-btn active" data-region="all">Barchasi (18)</button>
+            <button class="filter-btn" data-region="Markaziy Osiyo">Markaziy Osiyo</button>
+            <button class="filter-btn" data-region="Yaqin Sharq">Yaqin Sharq</button>
+            <button class="filter-btn" data-region="Yevropa">Yevropa</button>
+            <button class="filter-btn" data-region="Osiyo">Osiyo</button>
+            <button class="filter-btn" data-region="Amerika">Amerika</button>
+            <button class="filter-btn" data-region="Afrika">Afrika</button>
+          </div>
+        </div>
+
+        <div class="directory-grid" id="directoryGrid">
+        </div>
+      </div>
+    </section>
+
+    <section class="insights-section" id="climate-insights">
+      <div class="container-wide">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="section-kicker">04 · ATMOSFERA TAHLILI</span>
+            <h2 class="section-title">Sayyoraning Bugungi Manzarasi</h2>
+          </div>
+          <p class="section-sub">
+            Eng issiq, eng salqin, eng yomg‘irli va eng sokin nuqtalar real vaqt tahlilida.
+          </p>
+        </div>
+
+        <div class="insights-grid" id="insightsGrid">
+          <!-- JS populates live calculated extremes -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container-wide">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <div class="brand">
+            <span class="brand-dot"></span>
+            <span class="brand-name">AETHER</span>
+            <span class="brand-tag">ATLAS</span>
+          </div>
+          <p class="footer-about">
+            Zamonaviy, silliq va kreativ ob-havo atlasi. Har bir davlat va shahar uchun jonli atmosfera animatsiyalari, aniq ko‘rsatkichlar va yuqori estetik dizayn.
+          </p>
+        </div>
+
+        <div class="footer-links-col">
+          <h4>Tezkor O‘tish</h4>
+          <ul>
+            <li><button class="footer-jump" data-country="uzbekistan" data-city="Namangan">Namangan, O‘zbekiston</button></li>
+            <li><button class="footer-jump" data-country="uzbekistan" data-city="Toshkent">Toshkent, O‘zbekiston</button></li>
+            <li><button class="footer-jump" data-country="uae" data-city="Dubai">Dubai, BAA (Yomg‘irli)</button></li>
+            <li><button class="footer-jump" data-country="switzerland" data-city="Zermatt">Zermatt, Shveytsariya (Qorli)</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4>Mashhur Yo‘nalishlar</h4>
+          <ul>
+            <li><button class="footer-jump" data-country="japan" data-city="Tokio">Tokio, Yaponiya</button></li>
+            <li><button class="footer-jump" data-country="turkey" data-city="Istanbul">Istanbul, Turkiya</button></li>
+            <li><button class="footer-jump" data-country="france" data-city="Parij">Parij, Fransiya</button></li>
+            <li><button class="footer-jump" data-country="malaysia" data-city="Kuala Lumpur">Kuala Lumpur, Malayziya</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4>Atmosfera Rejimlari</h4>
+          <p class="footer-note">
+            Har bir shahar sahifasida yomg‘ir tomchilari, qor zarralari, chaqmoq, quyosh nurlari va tuman jonli Canvas orqali avtomatik ishlaydi.
+          </p>
+          <a href="#hero" class="back-top-btn">Yuqoriga qaytish ↑</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 AETHER Weather Atlas · Barcha huquqlar himoyalangan</span>
+        <span>100% Vektor &amp; Canvas 4K Rendering · Offline &amp; Studio Ready</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="weather-modal" id="weatherModal" aria-hidden="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+
+    <div class="modal-shell" id="modalShell">
+      <canvas id="weatherEffectCanvas" class="modal-weather-canvas"></canvas>
+      <div class="modal-art-bg" id="modalArtBg"></div>
+      <div class="modal-gradient-veil" id="modalGradientVeil"></div>
+
+      <div class="modal-content">
+        <div class="modal-topbar">
+          <div class="modal-breadcrumb">
+            <span id="modalRegionTag">Markaziy Osiyo</span>
+            <span>·</span>
+            <span id="modalCountryName">O‘zbekiston</span>
+            <span>·</span>
+            <strong id="modalCityBadge">Namangan</strong>
+          </div>
+
+          <div class="modal-top-actions">
+            <div class="fx-switcher" title="Jonli ob-havo effektini sinab ko‘rish">
+              <button class="fx-chip" data-fx="sunny">Quyosh</button>
+              <button class="fx-chip" data-fx="rain">Yomg‘ir</button>
+              <button class="fx-chip" data-fx="storm">Bo‘ron</button>
+              <button class="fx-chip" data-fx="snow">Qor</button>
+              <button class="fx-chip" data-fx="fog">Tuman</button>
+            </div>
+            <button class="modal-close" id="modalClose" aria-label="Yopish">✕</button>
+          </div>
+        </div>
+
+        <div class="modal-hero-row">
+          <div class="modal-primary-info">
+            <div class="modal-condition-pill" id="modalConditionPill">Yomg‘irli · Jonli Tomchilar</div>
+            <h2 class="modal-city-title" id="modalCityTitle">Dubai</h2>
+            <p class="modal-city-desc" id="modalCityDesc">
+              Iliq yomg‘ir tomchilari oynadan sekin sirg‘alib tushmoqda, dengiz tomondan yumshoq shabada esadi.
+            </p>
+          </div>
+
+          <div class="modal-temp-block">
+            <div class="modal-big-temp" id="modalBigTemp">24°</div>
+            <div class="modal-feels">
+              His etiladi: <strong id="modalFeelsLike">25°</strong> ·
+              Min/Max: <strong id="modalMinMax">21° / 27°</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-cities-section">
+          <div class="modal-section-label">
+            <span id="modalCitiesHeading">O‘ZBEKISTON SHAHARLARI (14)</span>
+            <small>Shaharni tanlang — ob-havo va jonli fon darhol o‘zgaradi</small>
+          </div>
+          <div class="modal-cities-strip" id="modalCitiesStrip">
+          </div>
+        </div>
+
+        <div class="modal-details-grid">
+          <div class="glass-panel">
+            <h3 class="panel-title">Atmosfera Ko‘rsatkichlari</h3>
+            <div class="metrics-grid">
+              <div class="metric-item">
+                <span>Namlik</span>
+                <strong id="mHumidity">78%</strong>
+              </div>
+              <div class="metric-item">
+                <span>Shamol Tezligi</span>
+                <strong id="mWind">18 km/s</strong>
+              </div>
+              <div class="metric-item">
+                <span>Havo Bosimi</span>
+                <strong id="mPressure">1012 hPa</strong>
+              </div>
+              <div class="metric-item">
+                <span>UV Indeksi</span>
+                <strong id="mUV">3 · O‘rtacha</strong>
+              </div>
+              <div class="metric-item">
+                <span>Ko‘rinish Masofasi</span>
+                <strong id="mVisibility">8.5 km</strong>
+              </div>
+              <div class="metric-item">
+                <span>Havo Sifati (AQI)</span>
+                <strong id="mAQI">28 · A’lo</strong>
+              </div>
+              <div class="metric-item">
+                <span>Quyosh Chiqishi</span>
+                <strong id="mSunrise">06:42</strong>
+              </div>
+              <div class="metric-item">
+                <span>Quyosh Botishi</span>
+                <strong id="mSunset">17:38</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <h3 class="panel-title">Soatlik Prognoz</h3>
+            <div class="hourly-strip" id="modalHourlyStrip"></div>
+
+            <h3 class="panel-title mt-panel">7 Kunlik Prognoz</h3>
+            <div class="weekly-list" id="modalWeeklyList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
